@@ -3,16 +3,16 @@
 Each phase ends with a stop: what changed, what I'm unsure about, and what Vince should test by hand. One feature branch per phase, one commit per logical change.
 
 ## Phase 0: repo skeleton
-- [ ] Ask Vince, then create public GitHub repo `Vinzy0/kinsenas`
-- [ ] MIT license, `.gitignore`, `.env.example` (no real secrets)
-- [ ] uv project on Python 3.12: FastAPI, Pydantic v2, SQLAlchemy 2, Alembic, pytest, Hypothesis, ruff
-- [ ] `GET /api/v1/healthz` with one test, so the pipeline has something real to run
-- [ ] ruff config, including a rule that flags `float` in engine code
-- [ ] pre-commit: ruff lint and format
-- [ ] Dockerfile (multi-stage, non-root user) and `compose.yaml` (app + Postgres)
-- [ ] GitHub Actions: ruff, pytest, Docker build
-- [ ] README skeleton: what it is, how to run, decisions, "What the AI got wrong"
-- [ ] `docs/STUDY_NOTES.md`: explain every Docker and CI line in plain English
+- [ ] Ask Vince, then create public GitHub repo `Vinzy0/kinsenas` and confirm CI goes green
+- [x] MIT license, `.gitignore`, `.env.example` (no real secrets)
+- [x] uv project on Python 3.12: FastAPI, pytest, ruff (SQLAlchemy and Alembic join in Phase 3, Hypothesis in Phase 2, when first used)
+- [x] `GET /api/v1/healthz` with one test, so the pipeline has something real to run
+- [x] A test that fails if app code uses `float` (ruff has no rule for this)
+- [x] pre-commit: ruff lint and format, plus private key and YAML checks
+- [x] Dockerfile (multi-stage, non-root user) and `compose.yaml` (app + Postgres)
+- [x] GitHub Actions: ruff, pytest, Docker build
+- [x] README skeleton: what it is, how to run, decisions, "What the AI got wrong"
+- [x] `docs/STUDY_NOTES.md`: explain every Docker and CI line in plain English
 
 ## Phase 1: rates and golden fixtures (no calculation code)
 - [ ] Find the current official source for SSS, PhilHealth, Pag-IBIG and BIR withholding. Record URL, title and effective date in `rates/SOURCES.md`
