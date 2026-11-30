@@ -1,0 +1,23 @@
+# BIR withholding tax on compensation, 2018 to 2022.
+# Source: RR 11-2018, Annex "D", "Revised Withholding Tax Table, Effective January 1, 2018 to December 31, 2022".
+# Kept because RR 11-2018's official worked examples use this table, so they can be golden tests.
+# Note: unlike Annex E, this table is not continuous at bracket edges (e.g. semi-monthly 5,416.67 vs 5,416.50).
+agency: bir
+effective: 2018-01-01
+applies_by: pay_date
+source: RR 11-2018 Annex D
+tables:
+  monthly:
+    - {over: 0, base_tax: 0.00, rate: 0}
+    - {over: 20833, base_tax: 0.00, rate: 0.20}
+    - {over: 33333, base_tax: 2500.00, rate: 0.25}
+    - {over: 66667, base_tax: 10833.33, rate: 0.30}
+    - {over: 166667, base_tax: 40833.33, rate: 0.32}
+    - {over: 666667, base_tax: 200833.33, rate: 0.35}
+  semi_monthly:
+    - {over: 0, base_tax: 0.00, rate: 0}
+    - {over: 10417, base_tax: 0.00, rate: 0.20}
+    - {over: 16667, base_tax: 1250.00, rate: 0.25}
+    - {over: 33333, base_tax: 5416.67, rate: 0.30}
+    - {over: 83333, base_tax: 20416.67, rate: 0.32}
+    - {over: 333333, base_tax: 100416.67, rate: 0.35}

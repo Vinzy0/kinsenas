@@ -1,0 +1,71 @@
+# SSS employee contributions, business employers and employees.
+# Source: SSS Circular No. 2024-006, "Schedule of SSS Contributions Effective January 2025", page 2.
+# Each row applies from `compensation_from` up to the next row's value (exclusive).
+# Only employee columns are transcribed (employer shares are out of scope for v1).
+# Rows follow the circular's fixed pattern (500-peso steps); every row was checked against the scan.
+agency: sss
+effective: 2025-01-01
+applies_by: contribution_month
+source: SSS Circular No. 2024-006
+brackets:
+  - {compensation_from: 0, msc_regular_ss: 5000, msc_mpf: 0, employee_regular_ss: 250.00, employee_mpf: 0.00}
+  - {compensation_from: 5250, msc_regular_ss: 5500, msc_mpf: 0, employee_regular_ss: 275.00, employee_mpf: 0.00}
+  - {compensation_from: 5750, msc_regular_ss: 6000, msc_mpf: 0, employee_regular_ss: 300.00, employee_mpf: 0.00}
+  - {compensation_from: 6250, msc_regular_ss: 6500, msc_mpf: 0, employee_regular_ss: 325.00, employee_mpf: 0.00}
+  - {compensation_from: 6750, msc_regular_ss: 7000, msc_mpf: 0, employee_regular_ss: 350.00, employee_mpf: 0.00}
+  - {compensation_from: 7250, msc_regular_ss: 7500, msc_mpf: 0, employee_regular_ss: 375.00, employee_mpf: 0.00}
+  - {compensation_from: 7750, msc_regular_ss: 8000, msc_mpf: 0, employee_regular_ss: 400.00, employee_mpf: 0.00}
+  - {compensation_from: 8250, msc_regular_ss: 8500, msc_mpf: 0, employee_regular_ss: 425.00, employee_mpf: 0.00}
+  - {compensation_from: 8750, msc_regular_ss: 9000, msc_mpf: 0, employee_regular_ss: 450.00, employee_mpf: 0.00}
+  - {compensation_from: 9250, msc_regular_ss: 9500, msc_mpf: 0, employee_regular_ss: 475.00, employee_mpf: 0.00}
+  - {compensation_from: 9750, msc_regular_ss: 10000, msc_mpf: 0, employee_regular_ss: 500.00, employee_mpf: 0.00}
+  - {compensation_from: 10250, msc_regular_ss: 10500, msc_mpf: 0, employee_regular_ss: 525.00, employee_mpf: 0.00}
+  - {compensation_from: 10750, msc_regular_ss: 11000, msc_mpf: 0, employee_regular_ss: 550.00, employee_mpf: 0.00}
+  - {compensation_from: 11250, msc_regular_ss: 11500, msc_mpf: 0, employee_regular_ss: 575.00, employee_mpf: 0.00}
+  - {compensation_from: 11750, msc_regular_ss: 12000, msc_mpf: 0, employee_regular_ss: 600.00, employee_mpf: 0.00}
+  - {compensation_from: 12250, msc_regular_ss: 12500, msc_mpf: 0, employee_regular_ss: 625.00, employee_mpf: 0.00}
+  - {compensation_from: 12750, msc_regular_ss: 13000, msc_mpf: 0, employee_regular_ss: 650.00, employee_mpf: 0.00}
+  - {compensation_from: 13250, msc_regular_ss: 13500, msc_mpf: 0, employee_regular_ss: 675.00, employee_mpf: 0.00}
+  - {compensation_from: 13750, msc_regular_ss: 14000, msc_mpf: 0, employee_regular_ss: 700.00, employee_mpf: 0.00}
+  - {compensation_from: 14250, msc_regular_ss: 14500, msc_mpf: 0, employee_regular_ss: 725.00, employee_mpf: 0.00}
+  - {compensation_from: 14750, msc_regular_ss: 15000, msc_mpf: 0, employee_regular_ss: 750.00, employee_mpf: 0.00}
+  - {compensation_from: 15250, msc_regular_ss: 15500, msc_mpf: 0, employee_regular_ss: 775.00, employee_mpf: 0.00}
+  - {compensation_from: 15750, msc_regular_ss: 16000, msc_mpf: 0, employee_regular_ss: 800.00, employee_mpf: 0.00}
+  - {compensation_from: 16250, msc_regular_ss: 16500, msc_mpf: 0, employee_regular_ss: 825.00, employee_mpf: 0.00}
+  - {compensation_from: 16750, msc_regular_ss: 17000, msc_mpf: 0, employee_regular_ss: 850.00, employee_mpf: 0.00}
+  - {compensation_from: 17250, msc_regular_ss: 17500, msc_mpf: 0, employee_regular_ss: 875.00, employee_mpf: 0.00}
+  - {compensation_from: 17750, msc_regular_ss: 18000, msc_mpf: 0, employee_regular_ss: 900.00, employee_mpf: 0.00}
+  - {compensation_from: 18250, msc_regular_ss: 18500, msc_mpf: 0, employee_regular_ss: 925.00, employee_mpf: 0.00}
+  - {compensation_from: 18750, msc_regular_ss: 19000, msc_mpf: 0, employee_regular_ss: 950.00, employee_mpf: 0.00}
+  - {compensation_from: 19250, msc_regular_ss: 19500, msc_mpf: 0, employee_regular_ss: 975.00, employee_mpf: 0.00}
+  - {compensation_from: 19750, msc_regular_ss: 20000, msc_mpf: 0, employee_regular_ss: 1000.00, employee_mpf: 0.00}
+  - {compensation_from: 20250, msc_regular_ss: 20000, msc_mpf: 500, employee_regular_ss: 1000.00, employee_mpf: 25.00}
+  - {compensation_from: 20750, msc_regular_ss: 20000, msc_mpf: 1000, employee_regular_ss: 1000.00, employee_mpf: 50.00}
+  - {compensation_from: 21250, msc_regular_ss: 20000, msc_mpf: 1500, employee_regular_ss: 1000.00, employee_mpf: 75.00}
+  - {compensation_from: 21750, msc_regular_ss: 20000, msc_mpf: 2000, employee_regular_ss: 1000.00, employee_mpf: 100.00}
+  - {compensation_from: 22250, msc_regular_ss: 20000, msc_mpf: 2500, employee_regular_ss: 1000.00, employee_mpf: 125.00}
+  - {compensation_from: 22750, msc_regular_ss: 20000, msc_mpf: 3000, employee_regular_ss: 1000.00, employee_mpf: 150.00}
+  - {compensation_from: 23250, msc_regular_ss: 20000, msc_mpf: 3500, employee_regular_ss: 1000.00, employee_mpf: 175.00}
+  - {compensation_from: 23750, msc_regular_ss: 20000, msc_mpf: 4000, employee_regular_ss: 1000.00, employee_mpf: 200.00}
+  - {compensation_from: 24250, msc_regular_ss: 20000, msc_mpf: 4500, employee_regular_ss: 1000.00, employee_mpf: 225.00}
+  - {compensation_from: 24750, msc_regular_ss: 20000, msc_mpf: 5000, employee_regular_ss: 1000.00, employee_mpf: 250.00}
+  - {compensation_from: 25250, msc_regular_ss: 20000, msc_mpf: 5500, employee_regular_ss: 1000.00, employee_mpf: 275.00}
+  - {compensation_from: 25750, msc_regular_ss: 20000, msc_mpf: 6000, employee_regular_ss: 1000.00, employee_mpf: 300.00}
+  - {compensation_from: 26250, msc_regular_ss: 20000, msc_mpf: 6500, employee_regular_ss: 1000.00, employee_mpf: 325.00}
+  - {compensation_from: 26750, msc_regular_ss: 20000, msc_mpf: 7000, employee_regular_ss: 1000.00, employee_mpf: 350.00}
+  - {compensation_from: 27250, msc_regular_ss: 20000, msc_mpf: 7500, employee_regular_ss: 1000.00, employee_mpf: 375.00}
+  - {compensation_from: 27750, msc_regular_ss: 20000, msc_mpf: 8000, employee_regular_ss: 1000.00, employee_mpf: 400.00}
+  - {compensation_from: 28250, msc_regular_ss: 20000, msc_mpf: 8500, employee_regular_ss: 1000.00, employee_mpf: 425.00}
+  - {compensation_from: 28750, msc_regular_ss: 20000, msc_mpf: 9000, employee_regular_ss: 1000.00, employee_mpf: 450.00}
+  - {compensation_from: 29250, msc_regular_ss: 20000, msc_mpf: 9500, employee_regular_ss: 1000.00, employee_mpf: 475.00}
+  - {compensation_from: 29750, msc_regular_ss: 20000, msc_mpf: 10000, employee_regular_ss: 1000.00, employee_mpf: 500.00}
+  - {compensation_from: 30250, msc_regular_ss: 20000, msc_mpf: 10500, employee_regular_ss: 1000.00, employee_mpf: 525.00}
+  - {compensation_from: 30750, msc_regular_ss: 20000, msc_mpf: 11000, employee_regular_ss: 1000.00, employee_mpf: 550.00}
+  - {compensation_from: 31250, msc_regular_ss: 20000, msc_mpf: 11500, employee_regular_ss: 1000.00, employee_mpf: 575.00}
+  - {compensation_from: 31750, msc_regular_ss: 20000, msc_mpf: 12000, employee_regular_ss: 1000.00, employee_mpf: 600.00}
+  - {compensation_from: 32250, msc_regular_ss: 20000, msc_mpf: 12500, employee_regular_ss: 1000.00, employee_mpf: 625.00}
+  - {compensation_from: 32750, msc_regular_ss: 20000, msc_mpf: 13000, employee_regular_ss: 1000.00, employee_mpf: 650.00}
+  - {compensation_from: 33250, msc_regular_ss: 20000, msc_mpf: 13500, employee_regular_ss: 1000.00, employee_mpf: 675.00}
+  - {compensation_from: 33750, msc_regular_ss: 20000, msc_mpf: 14000, employee_regular_ss: 1000.00, employee_mpf: 700.00}
+  - {compensation_from: 34250, msc_regular_ss: 20000, msc_mpf: 14500, employee_regular_ss: 1000.00, employee_mpf: 725.00}
+  - {compensation_from: 34750, msc_regular_ss: 20000, msc_mpf: 15000, employee_regular_ss: 1000.00, employee_mpf: 750.00}
