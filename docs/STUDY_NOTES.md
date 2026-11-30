@@ -230,6 +230,29 @@ If deductions are bigger than gross (a tiny cutoff 2 after a big cutoff 1, say),
 - **Property tests** (`tests/test_engine_properties.py`) with Hypothesis: it invents hundreds of random salaries and checks rules that must always hold. Net is never above gross, no deduction is negative, everything is whole centavos, contributions never pass their caps, and more pay never means less contribution or less tax.
 - **Reality check** (`docs/REALITY_CHECK.md`): compared with public calculators. One popular one (talent.com) is wrong on every deduction. Four others agree with Kinsenas on contributions.
 
+## Database and login (Phase 3)
+
+### The database layer
+- `config.py` reads settings from environment variables. If `DATABASE_URL` or `KINSENAS_JWT_SECRET` is missing, the app refuses to start instead of running half-configured.
+- `db.py` creates the SQLAlchemy engine and `get_session()`, a FastAPI dependency that hands each request its own database session and closes it afterwards.
+- `models.py` describes the tables as Python classes. IDs are random UUIDs, so nobody can guess another business's record by counting.
+- `migrations/` (Alembic) holds the step-by-step history of the schema. `alembic upgrade head` brings any database up to date. The Docker container runs it on every start. The tests build their database by running every migration, so a broken migration fails the tests.
+
+### How login works
+1. **Signup** creates a business and its owner. The password is stored only as an **Argon2** hash, a slow, salted one-way scramble, so a stolen database doesn't reveal passwords.
+2. **Login** returns two things:
+   - an **access token** (a JWT), valid 15 minutes. The browser sends it on every request as `Authorization: Bearer ...`. It is signed with the server's secret, so it can't be faked or edited.
+   - a **refresh token**, valid 14 days, in an **HttpOnly cookie**. JavaScript can't read HttpOnly cookies, so a script injected into the page can't steal it. `SameSite=Strict` stops other websites from using it.
+3. When the access token expires, the app calls **refresh**. The server swaps the refresh token for a brand new one (rotation) and gives a new access token.
+4. **Theft detection:** each refresh token works once. If a used one comes back, someone copied it, so the server ends all of that user's sessions.
+5. The database stores only a SHA-256 hash of each refresh token, so even a database leak doesn't hand out working sessions.
+
+### Guards on every route
+- `current_user` checks the access token: missing, expired, forged, or for a deactivated user all give **401**.
+- `require("owner")` and `require("employee")` give **403** for the wrong role.
+- Login gives the same "wrong email or password" whether the email exists or not, and checks a dummy hash for unknown emails, so attackers can't find out who has an account.
+- Signup and login allow 10 tries per minute per IP, then **429**. The limiter lives in memory, which is fine for one app process.
+
 ## The 3 hardest parts
 
 Filled in when the engine and payroll runs exist (Phases 2 and 4).

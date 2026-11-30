@@ -36,12 +36,12 @@ Each phase ends with a stop: what changed, what I'm unsure about, and what Vince
 - [x] STUDY_NOTES: walk through one payslip calculation line by line
 
 ## Phase 3: auth and roles
-- [ ] Users, businesses, refresh tokens tables and Alembic migrations
-- [ ] Argon2 hashing, short-lived access tokens, rotating hashed refresh tokens
-- [ ] Signup, login, refresh, logout
-- [ ] Role dependency on every route, business scoping on every query
-- [ ] Rate limiting on signup and login
-- [ ] Tests for every 401, 403 and 404 path
+- [x] Users, businesses, refresh tokens tables and Alembic migrations
+- [x] Argon2 hashing, short-lived access tokens, rotating hashed refresh tokens
+- [x] Signup, login, refresh, logout
+- [x] Role dependency on every route, business scoping on every query (scoping is exercised by Phase 4's routes)
+- [x] Rate limiting on signup and login
+- [x] Tests for every 401, 403 and 404 path
 
 ## Phase 4: employees, runs, idempotency, audit
 - [ ] Employees CRUD and invite links
