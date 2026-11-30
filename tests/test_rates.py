@@ -10,7 +10,7 @@ TABLES = load_tables()
 
 
 def test_every_real_table_loads():
-    assert all(TABLES[agency] for agency in ("sss", "philhealth", "bir"))
+    assert all(TABLES[agency] for agency in ("sss", "philhealth", "pagibig", "bir"))
 
 
 def test_numbers_are_exact_decimals_not_floats():
@@ -39,10 +39,17 @@ def test_no_table_before_the_first_one():
         table_in_effect(TABLES, "sss", date(2024, 12, 31))
 
 
-def test_agency_without_any_table_is_a_clear_error():
-    # Pag-IBIG has no table yet (its source is blocked); asking for it must not crash with KeyError.
-    with pytest.raises(NoRateTable, match="pagibig"):
-        table_in_effect(TABLES, "pagibig", date(2026, 11, 30))
+def test_unknown_agency_is_a_clear_error():
+    # Asking for an agency with no tables must not crash with KeyError.
+    with pytest.raises(NoRateTable, match="gsis"):
+        table_in_effect(TABLES, "gsis", date(2026, 11, 30))
+
+
+def test_pagibig_table_starts_february_2024():
+    with pytest.raises(NoRateTable):
+        table_in_effect(TABLES, "pagibig", date(2024, 1, 1))
+    t = table_in_effect(TABLES, "pagibig", date(2024, 2, 1))
+    assert (t.rate, t.max_fund_salary) == (Decimal("0.02"), Decimal("10000.00"))
 
 
 def test_missing_rates_folder_fails_at_load(tmp_path):

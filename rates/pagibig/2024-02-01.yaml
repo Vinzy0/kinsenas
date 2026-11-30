@@ -1,0 +1,13 @@
+# Pag-IBIG (HDMF) monthly membership savings, employee share.
+# Source: Pag-IBIG Fund Circular No. 460 (15 Jan 2024), section C and section F.
+agency: pagibig
+effective: 2024-02-01
+# F: "shall cover contributions for the period effective February 2024 onwards"
+applies_by: contribution_month
+source: Pag-IBIG Fund Circular No. 460
+# C table: "P1,500 and below" employee 1.0%, "Over P1,500" employee 2.0%
+low_salary_max: 1500.00
+low_salary_rate: 0.01
+rate: 0.02
+# C: maximum fund salary "increased from Five Thousand Pesos (P5,000.00) to Ten Thousand Pesos (P10,000)"
+max_fund_salary: 10000.00

@@ -1,0 +1,46 @@
+# Golden cases for the Pag-IBIG employee share.
+# Pag-IBIG publishes no worked examples, so these are kind: rule_derived, computed by hand from
+# Circular No. 460 section C (1% up to 1,500, 2% above, fund salary capped at 10,000).
+# They test the circular's rules, not an independent official answer.
+cases:
+  - id: c460-low-tier
+    kind: rule_derived
+    source: Pag-IBIG Circular No. 460, C (1.0% for P1,500 and below)
+    contribution_month: 2024-02-01
+    monthly_fund_salary: 1000.00
+    expected_employee: 10.00
+
+  - id: c460-low-tier-edge
+    kind: rule_derived
+    source: Pag-IBIG Circular No. 460, C ("P1,500 and below" is still 1.0%)
+    contribution_month: 2026-11-01
+    monthly_fund_salary: 1500.00
+    expected_employee: 15.00
+
+  - id: c460-just-over-edge
+    kind: rule_derived
+    source: Pag-IBIG Circular No. 460, C ("Over P1,500" is 2.0%; 30.0002 rounds to 30.00)
+    contribution_month: 2026-11-01
+    monthly_fund_salary: 1500.01
+    expected_employee: 30.00
+
+  - id: c460-below-cap
+    kind: rule_derived
+    source: Pag-IBIG Circular No. 460, C
+    contribution_month: 2026-11-01
+    monthly_fund_salary: 8000.00
+    expected_employee: 160.00
+
+  - id: c460-at-cap
+    kind: rule_derived
+    source: Pag-IBIG Circular No. 460, C (maximum fund salary P10,000)
+    contribution_month: 2026-11-01
+    monthly_fund_salary: 10000.00
+    expected_employee: 200.00
+
+  - id: c460-above-cap
+    kind: rule_derived
+    source: Pag-IBIG Circular No. 460, C (salary above P10,000 uses P10,000)
+    contribution_month: 2026-11-01
+    monthly_fund_salary: 25000.00
+    expected_employee: 200.00

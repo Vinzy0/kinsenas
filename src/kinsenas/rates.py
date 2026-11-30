@@ -6,6 +6,7 @@ No calculation happens here. This module only reads, validates and selects data.
 import os
 from datetime import date
 from decimal import Decimal
+from itertools import pairwise
 from pathlib import Path
 from typing import Annotated, Literal
 
@@ -73,6 +74,20 @@ class PhilHealthTable(_Table):
         return self
 
 
+class PagibigTable(_Table):
+    agency: Literal["pagibig"]
+    low_salary_max: Money  # at or below this, low_salary_rate applies
+    low_salary_rate: Rate
+    rate: Rate
+    max_fund_salary: Money
+
+    @model_validator(mode="after")
+    def _low_tier_below_cap(self):
+        if self.low_salary_max >= self.max_fund_salary:
+            raise ValueError("low_salary_max must be below max_fund_salary")
+        return self
+
+
 class BirBracket(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
@@ -95,13 +110,14 @@ class BirTable(_Table):
 def _check_ascending(values: list[Decimal], name: str) -> None:
     if not values or values[0] != 0:
         raise ValueError(f"{name}: the first bracket must start at 0")
-    if any(a >= b for a, b in zip(values, values[1:], strict=False)):
+    if any(a >= b for a, b in pairwise(values)):
         raise ValueError(f"{name}: brackets must be strictly ascending")
 
 
 SCHEMAS: dict[str, type[_Table]] = {
     "sss": SssTable,
     "philhealth": PhilHealthTable,
+    "pagibig": PagibigTable,
     "bir": BirTable,
 }
 

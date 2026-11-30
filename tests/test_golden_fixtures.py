@@ -17,7 +17,7 @@ def test_golden_file_is_well_formed(path):
     ids = [c["id"] for c in cases]
     assert len(ids) == len(set(ids)), "duplicate case id"
     for case in cases:
-        assert case["kind"] in {"official_example", "table_value"}
+        assert case["kind"] in {"official_example", "table_value", "rule_derived"}
         assert case["source"]
         assert any(key.startswith("expected_") for key in case)
         # Every case falls on a date that has a rate table, so Phase 2 can actually run it.
