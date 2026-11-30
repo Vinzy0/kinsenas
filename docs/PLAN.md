@@ -1,0 +1,64 @@
+# Kinsenas Plan
+
+Each phase ends with a stop: what changed, what I'm unsure about, and what Vince should test by hand. One feature branch per phase, one commit per logical change.
+
+## Phase 0: repo skeleton
+- [ ] Ask Vince, then create public GitHub repo `Vinzy0/kinsenas`
+- [ ] MIT license, `.gitignore`, `.env.example` (no real secrets)
+- [ ] uv project on Python 3.12: FastAPI, Pydantic v2, SQLAlchemy 2, Alembic, pytest, Hypothesis, ruff
+- [ ] `GET /api/v1/healthz` with one test, so the pipeline has something real to run
+- [ ] ruff config, including a rule that flags `float` in engine code
+- [ ] pre-commit: ruff lint and format
+- [ ] Dockerfile (multi-stage, non-root user) and `compose.yaml` (app + Postgres)
+- [ ] GitHub Actions: ruff, pytest, Docker build
+- [ ] README skeleton: what it is, how to run, decisions, "What the AI got wrong"
+- [ ] `docs/STUDY_NOTES.md`: explain every Docker and CI line in plain English
+
+## Phase 1: rates and golden fixtures (no calculation code)
+- [ ] Find the current official source for SSS, PhilHealth, Pag-IBIG and BIR withholding. Record URL, title and effective date in `rates/SOURCES.md`
+- [ ] For each agency, record its rounding rule and which date picks the table (SPEC section 3)
+- [ ] Transcribe each table into `rates/<agency>/<effective-date>.yaml`
+- [ ] Pydantic schema per agency, and a loader that picks the table in effect on a date
+- [ ] Loader tests: picks the right version, rejects malformed files, errors clearly when no table is in effect
+- [ ] Collect official worked examples into `tests/golden/` as data files (inputs plus expected outputs, with source)
+- [ ] Collect 2 or 3 public sample payslips or calculator results into `docs/REALITY_CHECK.md` as a sanity check (marked non-official)
+- [ ] Any unclear or unfetchable source: stop and list the question for Vince
+
+## Phase 2: calculation engine (test-first)
+- [ ] `money.py`: Decimal helpers and the rounding rules, each citing its source
+- [ ] Failing golden tests from the Phase 1 fixtures
+- [ ] Failing Hypothesis property tests (net <= gross, no negative deductions, ceilings respected, whole centavos)
+- [ ] Implement SSS, PhilHealth, Pag-IBIG, then withholding tax, one at a time until tests pass
+- [ ] Semi-monthly cutoff logic
+- [ ] Compare engine output with `docs/REALITY_CHECK.md` and explain every difference
+- [ ] `POST /api/v1/checker/take-home`
+- [ ] STUDY_NOTES: walk through one payslip calculation line by line
+
+## Phase 3: auth and roles
+- [ ] Users, businesses, refresh tokens tables and Alembic migrations
+- [ ] Argon2 hashing, short-lived access tokens, rotating hashed refresh tokens
+- [ ] Signup, login, refresh, logout
+- [ ] Role dependency on every route, business scoping on every query
+- [ ] Rate limiting on signup and login
+- [ ] Tests for every 401, 403 and 404 path
+
+## Phase 4: employees, runs, idempotency, audit
+- [ ] Employees CRUD and invite links
+- [ ] Payroll runs with the draft, review, approved, voided state machine
+- [ ] Unique constraints and `Idempotency-Key` handling, with tests that fire duplicate requests
+- [ ] Payslips, including cutoff 2 depending on cutoff 1
+- [ ] Append-only audit log for every create, update, approve and void
+- [ ] Run Postgres in Docker for integration tests
+
+## Phase 5: minimal web UI
+- [ ] React with Vite, pastel-blocks design system
+- [ ] Take-home checker page
+- [ ] Owner flow: sign up, employees, run payroll, approve
+- [ ] Employee flow: accept invite, view payslips
+- [ ] Browser test of the main flows
+
+## Phase 6: deploy and write-up
+- [ ] Ask Vince before picking or paying for a VPS (budget under PHP 500 per month)
+- [ ] Compose on the VPS, Caddy for HTTPS, nightly Postgres backup
+- [ ] README: every major decision and its tradeoff, and the final "What the AI got wrong"
+- [ ] STUDY_NOTES: 10 interview questions with short answers
