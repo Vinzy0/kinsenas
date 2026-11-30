@@ -1,0 +1,23 @@
+# BIR withholding tax on compensation.
+# Source: RR 11-2018, Annex "E", "Revised Withholding Tax Table, Effective January 1, 2023 and onwards".
+# Tax = base_tax + rate x (taxable compensation - over), using the highest bracket whose `over` <= compensation.
+# Only the monthly and semi-monthly columns are transcribed (v1 pay frequencies).
+agency: bir
+effective: 2023-01-01
+applies_by: pay_date
+source: RR 11-2018 Annex E
+tables:
+  monthly:
+    - {over: 0, base_tax: 0.00, rate: 0}
+    - {over: 20833, base_tax: 0.00, rate: 0.15}
+    - {over: 33333, base_tax: 1875.00, rate: 0.20}
+    - {over: 66667, base_tax: 8541.80, rate: 0.25}
+    - {over: 166667, base_tax: 33541.80, rate: 0.30}
+    - {over: 666667, base_tax: 183541.80, rate: 0.35}
+  semi_monthly:
+    - {over: 0, base_tax: 0.00, rate: 0}
+    - {over: 10417, base_tax: 0.00, rate: 0.15}
+    - {over: 16667, base_tax: 937.50, rate: 0.20}
+    - {over: 33333, base_tax: 4270.70, rate: 0.25}
+    - {over: 83333, base_tax: 16770.70, rate: 0.30}
+    - {over: 333333, base_tax: 91770.70, rate: 0.35}

@@ -1,0 +1,23 @@
+# Golden cases for the PhilHealth monthly premium (employee + employer, before the 50/50 split).
+# kind: official_example = an amount PhilHealth itself published for a given salary
+cases:
+  - id: pa-2025-0002-floor
+    kind: official_example
+    source: PhilHealth Advisory No. 2025-0002, table
+    contribution_month: 2025-01-01
+    monthly_basic_salary: 10000.00
+    expected_premium: 500.00
+
+  - id: pa-2025-0002-ceiling
+    kind: official_example
+    source: PhilHealth Advisory No. 2025-0002, table
+    contribution_month: 2025-01-01
+    monthly_basic_salary: 100000.00
+    expected_premium: 5000.00
+
+  - id: pa-2026-0042-illustration-30k
+    kind: official_example
+    source: PhilHealth Advisory No. 2026-0042, Illustration (written for OFWs; same 5% formula)
+    contribution_month: 2026-07-01
+    monthly_basic_salary: 30000.00
+    expected_premium: 1500.00

@@ -1,6 +1,6 @@
 # Kinsenas v1 Spec
 
-Status: draft for Vince's approval. Nothing here is built yet.
+Status: approved by Vince. Updated as phases settle open points.
 
 ## 1. Scope
 
@@ -29,21 +29,26 @@ Overtime, holiday pay, night differential, 13th month pay, leaves, absences and 
 
 ## 3. Calculation rules
 
-1. All amounts are `Decimal`. Rounding happens only in `money.py`, using the rule each agency documents (recorded in Phase 1).
-2. Contributions are based on the employee's total gross pay for the calendar month.
+1. All amounts are `Decimal`. Rounding happens only in `money.py`. No agency states a rule, so every final amount (each employee share and the withholding tax) is rounded half-up to the centavo. This is a documented assumption (rates/SOURCES.md, "Decisions").
+2. Contributions are based on the employee's total gross pay for the calendar month. Exception: PhilHealth for a daily-rate worker uses the DOLE Estimated Equivalent Monthly Rate (daily rate x the employee's DOLE factor / 12), as PhilHealth Circular 2020-0005 IV.F requires.
 3. Monthly businesses deduct contributions in the one monthly run.
 4. Semi-monthly businesses deduct all of the month's contributions in cutoff 2. Cutoff 2 cannot be submitted until cutoff 1 of the same month is approved, because it needs cutoff 1's gross.
 5. Withholding tax is computed every run, using the table column that matches the pay frequency.
 6. If a deduction would push net pay below zero, the run cannot be submitted and the owner sees which employee and why. (Rare in v1, but it is an invariant, not a silent clamp.)
 
-### Which date picks the table
-Default: the run's pay date picks the table for every agency. Phase 1 checks each agency's own rule. If an agency says its table applies by contribution month instead, this section is updated and Vince is told before any code depends on it.
+### Which date picks the table (confirmed in Phase 1, see rates/SOURCES.md)
+- SSS and PhilHealth: the **contribution month** (their documents say "applicable month"). The engine passes the first day of that month.
+- BIR: the **pay date** ("compensation paid starting January 1, 2023").
+- Pag-IBIG: the **contribution month** (Circular 460 F: "contributions for the period").
 
-### Rate table shapes (expected, confirmed in Phase 1)
-- SSS: a bracket table mapping compensation ranges to a monthly salary credit and an employee share.
-- PhilHealth: a premium rate on monthly basic salary with a floor and a ceiling, split between employee and employer.
-- Pag-IBIG: a rate that depends on a salary tier, with a cap on the salary used.
+Each rate file records this in its `applies_by` field.
+
+### Rate table shapes (confirmed in Phase 1)
+- SSS: a bracket table mapping compensation ranges to a monthly salary credit and an employee share, split into regular SS and MPF.
+- PhilHealth: a premium rate on monthly basic salary with a floor and a ceiling, shared equally by employee and employer.
+- Pag-IBIG: 1% of fund salary up to 1,500, 2% above, with fund salary capped at 10,000.
 - BIR: graduated withholding table per pay frequency: a fixed amount plus a percentage of the excess over a bracket floor.
+
 
 The loader validates each file against a Pydantic schema per agency. A malformed file fails at startup, not at payday.
 
@@ -52,7 +57,7 @@ The loader validates each file against a Pydantic schema per agency. A malformed
 ### US1. Check take-home pay (public)
 As a worker, I enter my pay and see my deductions and net pay.
 
-- Input: either a monthly salary, or a daily rate plus days worked this month. Optional: date (defaults to today), MWE flag.
+- Input: either a monthly salary, or a daily rate plus days worked this month and a DOLE factor (default 313). Optional: date (defaults to today), MWE flag.
 - Output: gross, SSS, PhilHealth, Pag-IBIG, taxable compensation, withholding tax, net, and which rate table version each number came from.
 - AC1: For every official worked example in `tests/golden/`, the checker returns exactly the official figures.
 - AC2: A negative, zero or non-numeric salary returns 422 with a clear message.
@@ -66,7 +71,7 @@ As a worker, I enter my pay and see my deductions and net pay.
 - AC3: Signup and login are rate limited per IP. Over the limit returns 429.
 
 ### US3. Owner manages employees
-- Fields: full name, pay type (monthly or daily), rate, MWE flag, hire date, active flag.
+- Fields: full name, pay type (monthly or daily), rate, DOLE factor (daily-rate only: 395, 313, 305, 261 or 253; default 313), MWE flag, hire date, active flag.
 - AC1: Owner can create, list, view and edit employees in their own business only.
 - AC2: Editing an employee never changes payslips that are already approved.
 - AC3: Every create and edit writes an audit entry with before and after values.
@@ -108,7 +113,7 @@ All money columns are `NUMERIC(12,2)`. Rate columns use the precision their sour
 | `businesses` | id, name, pay_frequency (`monthly`, `semi_monthly`) | |
 | `users` | id, email, password_hash, role (`owner`, `employee`), business_id, employee_id (null for owners), is_active | email unique |
 | `refresh_tokens` | id, user_id, token_hash, expires_at, revoked_at, replaced_by | token_hash unique |
-| `employees` | id, business_id, full_name, pay_type (`monthly`, `daily`), rate, is_mwe, hired_on, is_active | rate > 0 |
+| `employees` | id, business_id, full_name, pay_type (`monthly`, `daily`), rate, emr_days, is_mwe, hired_on, is_active | rate > 0 |
 | `invites` | id, employee_id, token_hash, expires_at, used_at | token_hash unique |
 | `payroll_runs` | id, business_id, period_start, period_end, cutoff (null, 1, 2), pay_date, status (`draft`, `review`, `approved`, `voided`), idempotency_key, created_by, approved_by, approved_at, voided_by, voided_at, void_reason | unique (business_id, idempotency_key); partial unique (business_id, period_start, period_end) where status != `voided` |
 | `run_inputs` | id, run_id, employee_id, days_worked | unique (run_id, employee_id); days_worked >= 0 |
@@ -160,7 +165,9 @@ All errors return `{"error": {"code": "...", "message": "..."}}`.
 |---|---|---|
 | Pay frequency | monthly or semi-monthly per business | semi-monthly is the PH norm |
 | Semi-monthly contributions | all in cutoff 2, on the month's total | daily-rate gross is unknown until the month ends |
-| Checker for daily-rate | daily rate plus days worked | exact, no conversion factor needed |
+| Checker for daily-rate | daily rate plus days worked, plus a DOLE factor for PhilHealth | PhilHealth's rule needs the factor |
+| DOLE factor default | 313 (6-day week) | the most common arrangement |
+| Rounding | half-up to the centavo on each final amount | no agency states a rule |
 | Monthly-rate absences | not handled | out of scope |
 | MWE | manual flag per employee | regional wage orders are a v2 job |
 | Employer shares | not shown | kickoff scope |
@@ -173,5 +180,4 @@ All errors return `{"error": {"code": "...", "message": "..."}}`.
 ## 9. Known tradeoffs and open points
 
 - **Semi-monthly tax skew.** Because contributions come out only in cutoff 2, cutoff 1's taxable pay is higher and cutoff 2's is lower. Total withholding for the month can differ slightly from a monthly payer's. Year-end annualization (out of scope) would fix this. Phase 1 checks whether BIR guidance prefers a different method.
-- **Which date picks the table** (section 3) is confirmed per agency in Phase 1.
-- **Rounding rules** are confirmed per agency in Phase 1.
+- **Rounding** is our assumption, not an agency rule (section 3, rule 1).

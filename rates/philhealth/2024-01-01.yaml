@@ -1,0 +1,12 @@
+# PhilHealth premium for employed direct contributors.
+# Source: PhilHealth Circular No. 2020-0005 (Revision 1), section V.A table "2024 to 2025" and V.B, V.C.
+# Still in force: PhilHealth Advisory No. 2025-0002 (CY 2025) and Advisory No. 2026-0042 (July 2026) restate 5.0%.
+agency: philhealth
+effective: 2024-01-01
+applies_by: contribution_month
+source: PhilHealth Circular No. 2020-0005 (Revision 1)
+premium_rate: 0.05
+income_floor: 10000.00
+income_ceiling: 100000.00
+# V.B: "equally shared between the employee and employer"
+employee_share: 0.5

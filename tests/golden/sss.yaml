@@ -1,0 +1,12 @@
+# Golden cases for the SSS employee contribution (regular SS + MPF).
+# kind: table_value = read straight from the scanned schedule. SSS publishes no worked examples,
+# so these rows (chosen at edges: minimum, EC change, MPF start, maximum) are the official answer.
+cases:
+  - {id: ci-2024-006-below-5250, kind: table_value, source: SSS CI 2024-006 page 2, contribution_month: 2026-01-01, monthly_compensation: 4000.00, expected_employee: 250.00}
+  - {id: ci-2024-006-5250, kind: table_value, source: SSS CI 2024-006 page 2, contribution_month: 2026-01-01, monthly_compensation: 5250.00, expected_employee: 275.00}
+  - {id: ci-2024-006-15249.99, kind: table_value, source: SSS CI 2024-006 page 2, contribution_month: 2026-01-01, monthly_compensation: 15249.99, expected_employee: 750.00}
+  - {id: ci-2024-006-20249.99, kind: table_value, source: SSS CI 2024-006 page 2, contribution_month: 2026-01-01, monthly_compensation: 20249.99, expected_employee: 1000.00}
+  - {id: ci-2024-006-20250, kind: table_value, source: SSS CI 2024-006 page 2, contribution_month: 2026-01-01, monthly_compensation: 20250.00, expected_employee: 1025.00}
+  - {id: ci-2024-006-25500, kind: table_value, source: SSS CI 2024-006 page 2, contribution_month: 2026-01-01, monthly_compensation: 25500.00, expected_employee: 1275.00}
+  - {id: ci-2024-006-34749.99, kind: table_value, source: SSS CI 2024-006 page 2, contribution_month: 2026-01-01, monthly_compensation: 34749.99, expected_employee: 1725.00}
+  - {id: ci-2024-006-over, kind: table_value, source: SSS CI 2024-006 page 2, contribution_month: 2026-01-01, monthly_compensation: 80000.00, expected_employee: 1750.00}
