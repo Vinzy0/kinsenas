@@ -39,6 +39,18 @@ def test_no_table_before_the_first_one():
         table_in_effect(TABLES, "sss", date(2024, 12, 31))
 
 
+def test_agency_without_any_table_is_a_clear_error():
+    # Pag-IBIG has no table yet (its source is blocked); asking for it must not crash with KeyError.
+    with pytest.raises(NoRateTable, match="pagibig"):
+        table_in_effect(TABLES, "pagibig", date(2026, 11, 30))
+
+
+def test_missing_rates_folder_fails_at_load(tmp_path):
+    # e.g. the app installed without the rates/ folder and KINSENAS_RATES_DIR unset
+    with pytest.raises(FileNotFoundError, match="KINSENAS_RATES_DIR"):
+        load_tables(tmp_path)
+
+
 GOOD_BIR = """\
 agency: bir
 effective: 2030-01-01

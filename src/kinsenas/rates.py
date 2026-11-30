@@ -122,19 +122,21 @@ def load_file(path: Path) -> _Table:
 
 
 def load_tables(rates_dir: Path = RATES_DIR) -> dict[str, list[_Table]]:
-    """Every table per agency, oldest first. A bad file fails here, at startup, not on payday."""
-    return {
-        agency: sorted(
-            (load_file(p) for p in (rates_dir / agency).glob("*.yaml")),
-            key=lambda t: t.effective,
-        )
-        for agency in SCHEMAS
-    }
+    """Every table per agency, oldest first. A bad or missing file fails here, not on payday."""
+    tables = {}
+    for agency in SCHEMAS:
+        files = list((rates_dir / agency).glob("*.yaml"))
+        if not files:  # glob on a missing folder returns nothing instead of failing
+            raise FileNotFoundError(
+                f"no {agency} rate files in {rates_dir}; set KINSENAS_RATES_DIR"
+            )
+        tables[agency] = sorted((load_file(p) for p in files), key=lambda t: t.effective)
+    return tables
 
 
 def table_in_effect(tables: dict[str, list[_Table]], agency: str, on: date) -> _Table:
     """The newest table whose effective date is on or before `on`."""
-    in_effect = [t for t in tables[agency] if t.effective <= on]
+    in_effect = [t for t in tables.get(agency, []) if t.effective <= on]
     if not in_effect:
         raise NoRateTable(f"no {agency} rate table in effect on {on.isoformat()}")
     return in_effect[-1]
