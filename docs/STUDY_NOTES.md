@@ -196,6 +196,40 @@ Each case has inputs, the official expected answer and its source. Two kinds:
 
 In Phase 1 the tests only check that these files are well-formed. In Phase 2 the engine must reproduce every one exactly.
 
+## The engine (Phase 2)
+
+### Where things live
+- `src/kinsenas/money.py`: `centavos()`, the only place anything is rounded (half-up to 0.01). No agency publishes a rounding rule, so this is a documented assumption.
+- `src/kinsenas/engine.py`: pure functions. They take the loaded tables and a date, and return Decimals. No database, no web, no clock. That is what makes them easy to test.
+- `src/kinsenas/checker.py`: the public `POST /api/v1/checker/take-home` endpoint. It validates input, calls the engine, returns the breakdown.
+- `src/kinsenas/errors.py`: turns every error into `{"error": {"code", "message"}}`.
+
+### One payslip, line by line: PHP 25,000 a month, paid 2026-11-30
+
+1. **Gross** = 25,000.00 (monthly rate; v1 has basic pay only).
+2. **Contribution month** = 2026-11-01. SSS, PhilHealth and Pag-IBIG pick their table by this.
+3. **SSS**: find the last row whose `compensation_from` is at or below 25,000. That is the 24,750 row, salary credit 25,000: 1,000.00 regular SS + 250.00 MPF = **1,250.00**.
+4. **PhilHealth**: clamp the salary between 10,000 and 100,000 (it stays 25,000). 25,000 x 5% x half = **625.00**.
+5. **Pag-IBIG**: above 1,500, so 2%. Fund salary is capped at 10,000: 10,000 x 2% = **200.00**.
+6. **Taxable** = 25,000 - 1,250 - 625 - 200 = **22,925.00**. BIR taxes pay after mandatory contributions.
+7. **Withholding tax**: BIR picks its table by the **pay date** (2026-11-30, so Annex E). Monthly bracket "over 20,833": 0 + 15% x (22,925 - 20,833) = **313.80**.
+8. **Net** = 22,925 - 313.80 = **22,611.20**.
+9. **rate_versions** records which table each number came from, so a payslip can always be explained later.
+
+### Daily-rate workers
+Gross is daily rate x days worked. But PhilHealth's circular says a daily-paid worker's "monthly basic salary" is DOLE's Estimated Equivalent Monthly Rate: daily rate x factor / 12. The factor depends on the work week (313 for a 6-day week, 261 for 5 days, 395 if they work every day). So a 600/day worker on a 6-day week has a PhilHealth salary of 600 x 313 / 12 = 15,650, no matter how many days they worked this month.
+
+### Semi-monthly
+`payslip(..., basis=None)` means "no contributions this period". Cutoff 1 passes `None`. Cutoff 2 passes a `Basis` built from the whole month's gross, so all of the month's contributions come out in cutoff 2.
+
+### Why net pay can't go negative
+If deductions are bigger than gross (a tiny cutoff 2 after a big cutoff 1, say), `payslip` raises `NegativeNetPay`. It does not quietly set net to zero, because that would hide a real problem the owner has to fix.
+
+### How it's tested
+- **Golden tests** (`tests/test_engine_golden.py`): every case in `tests/golden/` must match exactly. This includes BIR's own worked example (Illustration 8: 15,500 semi-monthly in 2018 gives 1,016.60).
+- **Property tests** (`tests/test_engine_properties.py`) with Hypothesis: it invents hundreds of random salaries and checks rules that must always hold. Net is never above gross, no deduction is negative, everything is whole centavos, contributions never pass their caps, and more pay never means less contribution or less tax.
+- **Reality check** (`docs/REALITY_CHECK.md`): compared with public calculators. One popular one (talent.com) is wrong on every deduction. Four others agree with Kinsenas on contributions.
+
 ## The 3 hardest parts
 
 Filled in when the engine and payroll runs exist (Phases 2 and 4).

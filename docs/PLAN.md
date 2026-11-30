@@ -26,14 +26,14 @@ Each phase ends with a stop: what changed, what I'm unsure about, and what Vince
 - [x] Any unclear or unfetchable source: stop and list the question for Vince (rates/SOURCES.md, "Open questions")
 
 ## Phase 2: calculation engine (test-first)
-- [ ] `money.py`: Decimal helpers and the rounding rules, each citing its source
-- [ ] Failing golden tests from the Phase 1 fixtures
-- [ ] Failing Hypothesis property tests (net <= gross, no negative deductions, ceilings respected, whole centavos)
-- [ ] Implement SSS, PhilHealth, Pag-IBIG, then withholding tax, one at a time until tests pass
-- [ ] Semi-monthly cutoff logic
-- [ ] Compare engine output with `docs/REALITY_CHECK.md` and explain every difference
-- [ ] `POST /api/v1/checker/take-home`
-- [ ] STUDY_NOTES: walk through one payslip calculation line by line
+- [x] `money.py`: Decimal helpers and the rounding rule (half-up, Vince's decision; no agency states one)
+- [x] Failing golden tests from the Phase 1 fixtures
+- [x] Failing Hypothesis property tests (net <= gross, no negative deductions, ceilings respected, whole centavos)
+- [x] Implement SSS, PhilHealth, Pag-IBIG, then withholding tax, one at a time until tests pass
+- [x] Semi-monthly cutoff logic (engine side: `basis=None` for cutoff 1; the run flow that feeds cutoff 2 lands in Phase 4)
+- [x] Compare engine output with `docs/REALITY_CHECK.md` and explain every difference
+- [x] `POST /api/v1/checker/take-home`
+- [x] STUDY_NOTES: walk through one payslip calculation line by line
 
 ## Phase 3: auth and roles
 - [ ] Users, businesses, refresh tokens tables and Alembic migrations

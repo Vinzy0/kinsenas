@@ -1,6 +1,10 @@
 from fastapi import FastAPI
 
+from kinsenas import checker, errors
+
 app = FastAPI(title="Kinsenas")
+errors.install(app)
+app.include_router(checker.router)
 
 
 @app.get("/api/v1/healthz")
