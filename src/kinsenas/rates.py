@@ -156,3 +156,7 @@ def table_in_effect(tables: dict[str, list[_Table]], agency: str, on: date) -> _
     if not in_effect:
         raise NoRateTable(f"no {agency} rate table in effect on {on.isoformat()}")
     return in_effect[-1]
+
+
+# Loaded once at import, so a broken rate file stops the app from starting.
+TABLES = load_tables()
