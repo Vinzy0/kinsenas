@@ -52,14 +52,15 @@ Each phase ends with a stop: what changed, what I'm unsure about, and what Vince
 - [x] Run Postgres in Docker for integration tests
 
 ## Phase 5: minimal web UI
-- [ ] React with Vite, pastel-blocks design system
-- [ ] Take-home checker page
-- [ ] Owner flow: sign up, employees, run payroll, approve
-- [ ] Employee flow: accept invite, view payslips
-- [ ] Browser test of the main flows
+- [x] React with Vite, pastel-blocks design system
+- [x] Take-home checker page
+- [x] Owner flow: sign up, employees, run payroll, approve
+- [x] Employee flow: accept invite, view payslips
+- [x] Browser test of the main flows
 
 ## Phase 6: deploy and write-up
 - [ ] Ask Vince before picking or paying for a VPS (budget under PHP 500 per month)
-- [ ] Compose on the VPS, Caddy for HTTPS, nightly Postgres backup
-- [ ] README: every major decision and its tradeoff, and the final "What the AI got wrong"
-- [ ] STUDY_NOTES: 10 interview questions with short answers
+- [x] Compose for the VPS, Caddy for HTTPS, nightly Postgres backup (written and tested locally, incl. a restore; see docs/DEPLOY.md)
+- [ ] Actually deploy, once Vince picks a VPS and a domain
+- [x] README: every major decision and its tradeoff, and the final "What the AI got wrong"
+- [x] STUDY_NOTES: 10 interview questions with short answers

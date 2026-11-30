@@ -124,7 +124,7 @@ def run(page: Page) -> None:
 with sync_playwright() as p:
     browser = p.chromium.launch(channel="msedge", headless=True)
     try:
-        run(browser.new_page())
+        run(browser.new_page(ignore_https_errors=True))  # local Caddy uses its own certificate
         print("main flows: OK")
     finally:
         browser.close()

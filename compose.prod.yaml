@@ -1,0 +1,28 @@
+# Production on a VPS: docker compose -f compose.yaml -f compose.prod.yaml up -d
+# Adds Caddy (automatic HTTPS) in front, and keeps the app and database off the internet.
+services:
+  app:
+    # Its port stays bound to 127.0.0.1 (see compose.yaml): the internet reaches it only via Caddy.
+    environment:
+      KINSENAS_SECURE_COOKIES: "true"
+    restart: unless-stopped
+
+  db:
+    restart: unless-stopped
+
+  caddy:
+    image: caddy:2
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      KINSENAS_DOMAIN: ${KINSENAS_DOMAIN:?set KINSENAS_DOMAIN in .env}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data  # HTTPS certificates; keep them so Let's Encrypt isn't asked every restart
+    depends_on:
+      - app
+    restart: unless-stopped
+
+volumes:
+  caddy_data:
