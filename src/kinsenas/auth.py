@@ -77,10 +77,14 @@ class RateLimit:
 
     def __call__(self, request: Request) -> None:
         host = request.client.host if request.client else "unknown"
-        hits = self.hits[(request.url.path, host)]
+        key = (request.url.path, host)
+        hits = self.hits[key]
         t = time.monotonic_ns()
         while hits and hits[0] <= t - self.window_ns:
             hits.popleft()
+        if not hits:  # forget idle visitors so memory doesn't keep growing
+            del self.hits[key]
+            hits = self.hits[key]
         if len(hits) >= self.limit:
             raise ApiError(429, "rate_limited", "too many attempts, try again in a minute")
         hits.append(t)

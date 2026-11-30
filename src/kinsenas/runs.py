@@ -328,8 +328,10 @@ def compute_payslips(session: Session, business: Business, run: PayrollRun) -> l
             gross = centavos(e.rate * days[e.id])
         elif run.cutoff is None:
             gross = e.rate
-        else:
+        elif run.cutoff == 1:
             gross = centavos(e.rate / 2)
+        else:  # cutoff 2 gets the rest, so the two halves always add up to the monthly rate
+            gross = e.rate - centavos(e.rate / 2)
         basis = None
         if run.cutoff != 1:
             basis = engine.Basis(
@@ -356,7 +358,7 @@ def compute_payslips(session: Session, business: Business, run: PayrollRun) -> l
                 pay_type=e.pay_type,
                 rate=e.rate,
                 days_worked=days.get(e.id),
-                **{k: v for k, v in vars(p).items()},
+                **vars(p),
             )
         )
     return slips

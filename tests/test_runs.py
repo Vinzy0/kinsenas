@@ -256,6 +256,18 @@ def test_semi_monthly_contributions_come_out_in_cutoff_2(api, semi):
     assert c2["net"] == "10423.80"
 
 
+def test_cutoff_halves_add_up_to_the_monthly_rate(api):
+    owner = signup_owner(api, "odd@example.com", pay_frequency="semi_monthly")
+    add_employee(api, owner, rate="25000.01")
+    c1 = approved_run(api, owner, None, key="cutoff-1-key", cutoff=1, pay_date="2026-11-15")
+    c2 = approved_run(api, owner, None, key="cutoff-2-key", cutoff=2, pay_date="2026-11-30")
+    halves = [
+        slips_by_name(api.get(f"/api/v1/runs/{r}", headers=owner).json())["Juan dela Cruz"]
+        for r in (c1, c2)
+    ]
+    assert [h["gross"] for h in halves] == ["12500.01", "12500.00"]
+
+
 def test_cutoff_1_cannot_be_voided_while_cutoff_2_is_live(api, semi):
     owner, juan = semi
     c1 = approved_run(api, owner, None, key="cutoff-1-key", cutoff=1, pay_date="2026-11-15")

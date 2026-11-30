@@ -172,6 +172,7 @@ All errors return `{"error": {"code": "...", "message": "..."}}`.
 | Rounding | half-up to the centavo on each final amount | no agency states a rule |
 | Monthly-rate absences | not handled | out of scope |
 | Hired mid-period | paid the full period | no proration in v1 (out of scope like absences) |
+| Leaving mid-month (semi-monthly) | deactivate the employee only after cutoff 2 | cutoff 2 deducts the month's contributions; final-pay rules are out of scope |
 | Pay type change | not allowed after creation | past payslips and the DOLE factor depend on it |
 | MWE | manual flag per employee | regional wage orders are a v2 job |
 | Employer shares | not shown | kickoff scope |
