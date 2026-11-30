@@ -152,6 +152,49 @@ Set it up once per clone: `uv run pre-commit install`.
 
 Why floats are dangerous for money: computers store `0.1` in binary as an approximation, so `0.1 + 0.2` is `0.30000000000000004`. `Decimal("0.1") + Decimal("0.2")` is exactly `Decimal("0.3")`.
 
+## Rate tables (Phase 1)
+
+### The idea
+Government rates change (SSS went up every year from 2021 to 2025). If the numbers lived in Python, every change would mean editing logic and risking bugs. Instead, each agency's table is a YAML file named after the date it starts:
+
+```
+rates/
+  sss/2025-01-01.yaml
+  philhealth/2024-01-01.yaml
+  bir/2018-01-01.yaml   (old table, kept for BIR's worked examples)
+  bir/2023-01-01.yaml   (current table)
+  SOURCES.md            (where every number came from)
+```
+
+When SSS changes rates, you add `rates/sss/2027-01-01.yaml`. No code changes.
+
+### How `src/kinsenas/rates.py` works
+1. **Read YAML as Decimal.** Normal YAML turns `0.05` into a float. `_DecimalLoader` overrides that one rule so it becomes `Decimal("0.05")`, exact.
+2. **Validate with Pydantic.** Each agency has a schema (`SssTable`, `PhilHealthTable`, `BirTable`). Pydantic rejects missing fields, extra fields, rates outside 0 to 1, and brackets that don't start at 0 or don't go up. `extra="forbid"` means a typo like `rat: 0.15` is an error, not silently ignored.
+3. **File name must match the date inside.** `2023-01-01.yaml` must say `effective: 2023-01-01`, so the two can't drift apart.
+4. **Pick by date.** `table_in_effect(tables, "bir", some_date)` returns the newest table whose `effective` is on or before that date. Before the first table, it raises `NoRateTable` with a clear message instead of guessing.
+
+`load_tables()` loads everything at once, so a broken file crashes at startup, not in the middle of someone's payroll.
+
+### Which date picks the table?
+The agencies don't agree:
+- **BIR** uses the **pay date**: "compensation paid starting January 1, 2023".
+- **SSS and PhilHealth** use the **contribution month**: "the applicable month".
+
+So a salary for December 2022 paid on January 5, 2023 uses the 2023 tax table but December's SSS table. Each YAML file records this in `applies_by`.
+
+### Testing the data, not just the code
+A typo in a table is the most likely bug in this whole project. Two tests catch them using patterns the official tables follow:
+- **SSS:** every row's employee share is the same fraction of its salary credit, and credits go up by exactly 500. Change one `675.00` to `657.00` and the test fails (this was tried).
+- **BIR Annex E:** at each bracket edge, the old bracket and the new bracket give the same tax. If one number is mistyped, the edges don't meet.
+
+### Golden fixtures (`tests/golden/`)
+Each case has inputs, the official expected answer and its source. Two kinds:
+- `official_example`: a worked computation the agency published (BIR Illustration 8, PhilHealth's advisory amounts).
+- `table_value`: a number printed in the official table (SSS publishes no worked examples, so its table rows are the answer).
+
+In Phase 1 the tests only check that these files are well-formed. In Phase 2 the engine must reproduce every one exactly.
+
 ## The 3 hardest parts
 
 Filled in when the engine and payroll runs exist (Phases 2 and 4).

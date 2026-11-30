@@ -36,14 +36,22 @@ Overtime, holiday pay, night differential, 13th month pay, leaves, absences and 
 5. Withholding tax is computed every run, using the table column that matches the pay frequency.
 6. If a deduction would push net pay below zero, the run cannot be submitted and the owner sees which employee and why. (Rare in v1, but it is an invariant, not a silent clamp.)
 
-### Which date picks the table
-Default: the run's pay date picks the table for every agency. Phase 1 checks each agency's own rule. If an agency says its table applies by contribution month instead, this section is updated and Vince is told before any code depends on it.
+### Which date picks the table (confirmed in Phase 1, see rates/SOURCES.md)
+- SSS and PhilHealth: the **contribution month** (their documents say "applicable month"). The engine passes the first day of that month.
+- BIR: the **pay date** ("compensation paid starting January 1, 2023").
+- Pag-IBIG: unknown until its circular is read.
 
-### Rate table shapes (expected, confirmed in Phase 1)
-- SSS: a bracket table mapping compensation ranges to a monthly salary credit and an employee share.
-- PhilHealth: a premium rate on monthly basic salary with a floor and a ceiling, split between employee and employer.
-- Pag-IBIG: a rate that depends on a salary tier, with a cap on the salary used.
+Each rate file records this in its `applies_by` field.
+
+### Rate table shapes (confirmed in Phase 1 except Pag-IBIG)
+- SSS: a bracket table mapping compensation ranges to a monthly salary credit and an employee share, split into regular SS and MPF.
+- PhilHealth: a premium rate on monthly basic salary with a floor and a ceiling, shared equally by employee and employer.
+- Pag-IBIG (expected): a rate that depends on a salary tier, with a cap on the salary used.
 - BIR: graduated withholding table per pay frequency: a fixed amount plus a percentage of the excess over a bracket floor.
+
+### Open from Phase 1 (see rates/SOURCES.md, "Open questions")
+- PhilHealth for daily-rate workers uses a DOLE "Equivalent Monthly Rate", not actual days worked. This may change rule 2 above.
+- Neither PhilHealth nor BIR states a rounding rule.
 
 The loader validates each file against a Pydantic schema per agency. A malformed file fails at startup, not at payday.
 

@@ -15,14 +15,15 @@ Each phase ends with a stop: what changed, what I'm unsure about, and what Vince
 - [x] `docs/STUDY_NOTES.md`: explain every Docker and CI line in plain English
 
 ## Phase 1: rates and golden fixtures (no calculation code)
-- [ ] Find the current official source for SSS, PhilHealth, Pag-IBIG and BIR withholding. Record URL, title and effective date in `rates/SOURCES.md`
-- [ ] For each agency, record its rounding rule and which date picks the table (SPEC section 3)
-- [ ] Transcribe each table into `rates/<agency>/<effective-date>.yaml`
-- [ ] Pydantic schema per agency, and a loader that picks the table in effect on a date
-- [ ] Loader tests: picks the right version, rejects malformed files, errors clearly when no table is in effect
-- [ ] Collect official worked examples into `tests/golden/` as data files (inputs plus expected outputs, with source)
-- [ ] Collect 2 or 3 public sample payslips or calculator results into `docs/REALITY_CHECK.md` as a sanity check (marked non-official)
-- [ ] Any unclear or unfetchable source: stop and list the question for Vince
+- [x] Find the current official source for SSS, PhilHealth and BIR withholding. Record URL, title and effective date in `rates/SOURCES.md`
+- [ ] Pag-IBIG: blocked by reCAPTCHA, waiting for Vince to download Circular 460
+- [x] For each agency, record its rounding rule and which date picks the table (SPEC section 3). PhilHealth and BIR state no rounding rule: question for Vince
+- [x] Transcribe each table into `rates/<agency>/<effective-date>.yaml` (SSS 2025, PhilHealth 2024, BIR 2018 and 2023)
+- [x] Pydantic schema per agency, and a loader that picks the table in effect on a date
+- [x] Loader tests: picks the right version, rejects malformed files, errors clearly when no table is in effect, catches transcription typos
+- [x] Collect official worked examples into `tests/golden/` as data files (inputs plus expected outputs, with source)
+- [x] Collect public calculator results into `docs/REALITY_CHECK.md` (1 usable so far, plus a slot for a real payslip)
+- [x] Any unclear or unfetchable source: stop and list the question for Vince (rates/SOURCES.md, "Open questions")
 
 ## Phase 2: calculation engine (test-first)
 - [ ] `money.py`: Decimal helpers and the rounding rules, each citing its source
