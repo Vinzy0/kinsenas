@@ -253,9 +253,48 @@ If deductions are bigger than gross (a tiny cutoff 2 after a big cutoff 1, say),
 - Login gives the same "wrong email or password" whether the email exists or not, and checks a dummy hash for unknown emails, so attackers can't find out who has an account.
 - Signup and login allow 10 tries per minute per IP, then **429**. The limiter lives in memory, which is fine for one app process.
 
+## Employees, payroll runs and the audit log (Phase 4)
+
+### Files
+- `employees.py`: create, list, read and edit employees, and invite links.
+- `runs.py`: payroll runs, their state machine, and `compute_payslips()`, which feeds each employee to the engine.
+- `payslips.py`: what an employee sees (`/me/payslips`).
+- `audit.py`: `record()` adds an audit entry inside the same database transaction as the change, so you never get a change without its audit entry, or the reverse.
+
+### The life of a payroll run
+```
+draft --submit--> review --approve--> approved --void--> voided
+  ^                 |
+  +-return-to-draft-+
+```
+1. **Create** (`POST /runs` with an `Idempotency-Key` header): a run for a month (and cutoff 1 or 2 if the business pays semi-monthly).
+2. **Draft**: the owner types days worked for daily-rate employees.
+3. **Submit**: the engine computes one payslip per active employee. Each payslip stores a snapshot (name, rate, days) and the rate table versions used, so editing an employee later never changes old payslips.
+4. **Review**: the owner checks the numbers. "Return to draft" throws the payslips away so they can be fixed and recomputed.
+5. **Approve**: final. Employees can now see their payslips. Approving twice does nothing the second time.
+6. **Void**: a mistake after approval. Needs a reason. Payslips stay in the database (for the record) but disappear for employees, and the period is free for a new run.
+
+### Never paying twice: idempotency
+A phone on bad signal might send "create run" twice. Two database rules stop a double payroll:
+- **unique (business, Idempotency-Key)**: the browser makes one random key per "create run" click. If the same key arrives again, the server returns the run it already made instead of a new one.
+- **a partial unique index** on (business, period) for runs that are not voided: even with different keys, only one live run per period can exist. Voided runs don't count, which is what makes "void, then redo" possible.
+
+Why in the database and not just in Python? Two requests can arrive at the same instant. Both would check "is there a run?", both would see "no", and both would insert. The database checks the rule at the moment of insert, so one of them always fails. The tests prove it: 8 threads fire at once and exactly one run exists afterwards.
+
+### Semi-monthly
+Cutoff 1 (days 1 to 15) has no contributions. Cutoff 2 can only be computed after cutoff 1 is approved, because the month's contributions are based on the month's total pay: cutoff 1's gross plus cutoff 2's gross. For the same reason, cutoff 1 can't be voided while a cutoff 2 for that month exists.
+
+### Scoping and 404s
+Every query filters by the logged-in owner's `business_id`. Asking for another business's employee or run returns **404**, the same as a record that doesn't exist, so nobody can find out which IDs are real. An employee asking for a coworker's payslip also gets 404.
+
+### The audit log can't be edited
+There's no API to change or delete audit entries. On top of that, a Postgres **trigger** refuses any `UPDATE` or `DELETE` on the table, so even a bug in our own code can't rewrite history. The tests try both and expect the database to say no.
+
 ## The 3 hardest parts
 
-Filled in when the engine and payroll runs exist (Phases 2 and 4).
+1. **Getting the numbers right without trusting memory.** Every rate came from an official PDF, and some PDFs are scanned images or blocked to scripts. The agencies don't agree on which date picks the table (BIR: pay date; SSS, PhilHealth, Pag-IBIG: contribution month), none states a rounding rule, and PhilHealth treats daily-paid workers differently (DOLE's equivalent monthly rate). Golden tests, pattern tests on the tables, and property tests catch mistakes.
+2. **Never paying twice.** Duplicate clicks and two requests at the same instant are handled by database constraints (an idempotency key and a partial unique index), not by "check then insert" in Python, which has a race. Tested with 8 parallel requests.
+3. **Semi-monthly contributions.** The month's contributions depend on the whole month's pay, which isn't known until cutoff 2. So cutoff 2 depends on an approved cutoff 1, and cutoff 1 can't be voided while cutoff 2 exists. Getting those dependencies right (and making the run refuse instead of silently clamping a negative net pay) is the subtle part.
 
 ## 10 interview questions
 

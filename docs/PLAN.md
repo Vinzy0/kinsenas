@@ -44,12 +44,12 @@ Each phase ends with a stop: what changed, what I'm unsure about, and what Vince
 - [x] Tests for every 401, 403 and 404 path
 
 ## Phase 4: employees, runs, idempotency, audit
-- [ ] Employees CRUD and invite links
-- [ ] Payroll runs with the draft, review, approved, voided state machine
-- [ ] Unique constraints and `Idempotency-Key` handling, with tests that fire duplicate requests
-- [ ] Payslips, including cutoff 2 depending on cutoff 1
-- [ ] Append-only audit log for every create, update, approve and void
-- [ ] Run Postgres in Docker for integration tests
+- [x] Employees CRUD and invite links
+- [x] Payroll runs with the draft, review, approved, voided state machine
+- [x] Unique constraints and `Idempotency-Key` handling, with tests that fire duplicate requests
+- [x] Payslips, including cutoff 2 depending on cutoff 1
+- [x] Append-only audit log for every create, update, approve and void
+- [x] Run Postgres in Docker for integration tests
 
 ## Phase 5: minimal web UI
 - [ ] React with Vite, pastel-blocks design system
