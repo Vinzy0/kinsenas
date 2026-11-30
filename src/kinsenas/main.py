@@ -60,7 +60,7 @@ WEB_DIR = Path(os.environ.get("KINSENAS_WEB_DIR", Path(__file__).parents[2] / "w
 if WEB_DIR.is_dir():
     app.mount("/assets", StaticFiles(directory=WEB_DIR / "assets"), name="assets")
 
-    @app.get("/{path:path}", include_in_schema=False)
+    @app.api_route("/{path:path}", methods=["GET", "HEAD"], include_in_schema=False)
     def web_app(path: str) -> FileResponse:
         if path.startswith("api/"):
             raise ApiError(404, "not_found", "no such API route")
