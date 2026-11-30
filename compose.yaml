@@ -2,10 +2,12 @@ services:
   app:
     build: .
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"  # this machine only; on the VPS, Caddy is the public door
     environment:
-      # shortcut: unused until Phase 3 adds the database layer
       DATABASE_URL: postgresql+psycopg://kinsenas:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@db:5432/kinsenas
+      KINSENAS_JWT_SECRET: ${KINSENAS_JWT_SECRET:?set KINSENAS_JWT_SECRET in .env}
+      # Local http needs this off; behind Caddy (HTTPS) it stays on.
+      KINSENAS_SECURE_COOKIES: ${KINSENAS_SECURE_COOKIES:-false}
     depends_on:
       db:
         condition: service_healthy
@@ -23,6 +25,18 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
+
+  # Throwaway database for the test suite: docker compose --profile test up -d testdb
+  testdb:
+    profiles: [test]
+    image: postgres:18
+    environment:
+      POSTGRES_PASSWORD: test
+      POSTGRES_DB: kinsenas_test
+    ports:
+      - "127.0.0.1:5433:5432"  # localhost only, never the network
+    tmpfs:
+      - /var/lib/postgresql  # in memory: fast, and wiped on every restart
 
 volumes:
   pgdata:

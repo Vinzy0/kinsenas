@@ -12,7 +12,12 @@ FROM python:3.12-slim-trixie
 RUN useradd --create-home --uid 1000 app
 COPY --from=build --chown=app:app /app/.venv /app/.venv
 COPY --chown=app:app rates /app/rates
+COPY --chown=app:app alembic.ini /app/
+COPY --chown=app:app migrations /app/migrations
+WORKDIR /app
 ENV PATH="/app/.venv/bin:$PATH" KINSENAS_RATES_DIR=/app/rates
 USER app
 EXPOSE 8000
-CMD ["uvicorn", "kinsenas.main:app", "--host", "0.0.0.0", "--port", "8000"]
+# Bring the database schema up to date, then serve. --proxy-headers trusts X-Forwarded-For from
+# Caddy so rate limits see the visitor's IP; only safe because port 8000 is never public.
+CMD ["sh", "-c", "alembic upgrade head && exec uvicorn kinsenas.main:app --host 0.0.0.0 --port 8000 --proxy-headers --forwarded-allow-ips='*'"]
