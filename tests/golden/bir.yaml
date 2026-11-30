@@ -1,0 +1,23 @@
+# Golden cases for BIR withholding tax. Phase 2's engine must match every one exactly.
+# kind: official_example = a worked computation published by BIR
+#       table_value      = a tax amount printed in the official table (the tax at a bracket floor)
+# taxable_compensation is already net of SSS, PhilHealth and Pag-IBIG, as in the BIR examples.
+cases:
+  - id: rr-11-2018-illustration-8
+    kind: official_example
+    source: RR 11-2018, Sample Computations, Illustration 8 (page 29 of 47), Annex D
+    pay_date: 2018-01-15  # the illustration says "beginning January 2018"
+    frequency: semi_monthly
+    taxable_compensation: 15500.00
+    expected_tax: 1016.60
+
+  - {id: annex-e-monthly-col1, kind: table_value, source: RR 11-2018 Annex E, pay_date: 2026-11-30, frequency: monthly, taxable_compensation: 20833.00, expected_tax: 0.00}
+  - {id: annex-e-monthly-col3, kind: table_value, source: RR 11-2018 Annex E, pay_date: 2026-11-30, frequency: monthly, taxable_compensation: 33333.00, expected_tax: 1875.00}
+  - {id: annex-e-monthly-col4, kind: table_value, source: RR 11-2018 Annex E, pay_date: 2026-11-30, frequency: monthly, taxable_compensation: 66667.00, expected_tax: 8541.80}
+  - {id: annex-e-monthly-col5, kind: table_value, source: RR 11-2018 Annex E, pay_date: 2026-11-30, frequency: monthly, taxable_compensation: 166667.00, expected_tax: 33541.80}
+  - {id: annex-e-monthly-col6, kind: table_value, source: RR 11-2018 Annex E, pay_date: 2026-11-30, frequency: monthly, taxable_compensation: 666667.00, expected_tax: 183541.80}
+  - {id: annex-e-semi-col1, kind: table_value, source: RR 11-2018 Annex E, pay_date: 2026-11-15, frequency: semi_monthly, taxable_compensation: 10417.00, expected_tax: 0.00}
+  - {id: annex-e-semi-col3, kind: table_value, source: RR 11-2018 Annex E, pay_date: 2026-11-15, frequency: semi_monthly, taxable_compensation: 16667.00, expected_tax: 937.50}
+  - {id: annex-e-semi-col4, kind: table_value, source: RR 11-2018 Annex E, pay_date: 2026-11-15, frequency: semi_monthly, taxable_compensation: 33333.00, expected_tax: 4270.70}
+  - {id: annex-e-semi-col5, kind: table_value, source: RR 11-2018 Annex E, pay_date: 2026-11-15, frequency: semi_monthly, taxable_compensation: 83333.00, expected_tax: 16770.70}
+  - {id: annex-e-semi-col6, kind: table_value, source: RR 11-2018 Annex E, pay_date: 2026-11-15, frequency: semi_monthly, taxable_compensation: 333333.00, expected_tax: 91770.70}
