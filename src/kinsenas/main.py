@@ -1,6 +1,10 @@
+import os
 import uuid
+from pathlib import Path
 
 from fastapi import FastAPI
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
@@ -49,3 +53,18 @@ def me(user: AnyUser, session: DbSession) -> MeOut:
         business_name=business.name,
         pay_frequency=business.pay_frequency,
     )
+
+
+# The built web app (web/dist). Registered last, so every /api route above wins.
+WEB_DIR = Path(os.environ.get("KINSENAS_WEB_DIR", Path(__file__).parents[2] / "web" / "dist"))
+if WEB_DIR.is_dir():
+    app.mount("/assets", StaticFiles(directory=WEB_DIR / "assets"), name="assets")
+
+    @app.get("/{path:path}", include_in_schema=False)
+    def web_app(path: str) -> FileResponse:
+        if path.startswith("api/"):
+            raise ApiError(404, "not_found", "no such API route")
+        file = (WEB_DIR / path).resolve()
+        if path and file.is_file() and WEB_DIR.resolve() in file.parents:
+            return FileResponse(file)  # favicon and other files in web/public
+        return FileResponse(WEB_DIR / "index.html")  # the app's own pages, like /app or /invite/x
