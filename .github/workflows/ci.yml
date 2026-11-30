@@ -22,7 +22,7 @@ jobs:
           --health-cmd pg_isready --health-interval 5s --health-timeout 3s --health-retries 10
     steps:
       - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v10
+      - uses: astral-sh/setup-uv@v10.4.0  # this action publishes no major-only tag like v10
       - run: uv sync --locked
       - run: uv run ruff check .
       - run: uv run ruff format --check .
