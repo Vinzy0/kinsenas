@@ -1,0 +1,136 @@
+/* Pastel Blocks theme (see DESIGN.md). Dark-first: <html class="dark">. */
+@import "tailwindcss";
+
+@custom-variant dark (&:is(.dark *));
+
+.dark {
+  --background: #0d0d0f;
+  --foreground: #ecebe8;
+  --card: #17171a;
+  --primary: #ecebe8;
+  --primary-foreground: #0d0d0f;
+  --muted-foreground: #8a8a8a;
+  --accent: #222226;
+  --destructive: #e06a5a;
+
+  --on-pastel: #1a1a1a;
+  --pastel-connect: #f2cdb2;   --pastel-connect-chip: #e9a57a;
+  --pastel-people: #bfd3f0;    --pastel-people-chip: #8db0e6;
+  --pastel-healthy: #c3ddbf;   --pastel-healthy-chip: #8fbf88;
+  --pastel-attention: #eedc9a; --pastel-attention-chip: #d9be55;
+  --brand-dot: #eedc9a;
+  --text-faint: #55555a;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-destructive: var(--destructive);
+  --color-on-pastel: var(--on-pastel);
+  --color-faint: var(--text-faint);
+  --color-connect: var(--pastel-connect);
+  --color-connect-chip: var(--pastel-connect-chip);
+  --color-people: var(--pastel-people);
+  --color-people-chip: var(--pastel-people-chip);
+  --color-healthy: var(--pastel-healthy);
+  --color-healthy-chip: var(--pastel-healthy-chip);
+  --color-attention: var(--pastel-attention);
+  --color-attention-chip: var(--pastel-attention-chip);
+
+  --font-sans: "M PLUS Rounded 1c", ui-rounded, system-ui, sans-serif;
+  --font-display: "Rubik", ui-rounded, system-ui, sans-serif;
+
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 14px;
+  --radius-xl: 18px;
+
+  --ease-spring: cubic-bezier(.3, 1.6, .5, 1);
+  --ease-out-soft: cubic-bezier(.2, .8, .2, 1);
+  --animate-rise: pb-rise .3s var(--ease-out-soft) both;
+  --animate-breathe: pb-breathe 2.4s ease-in-out infinite;
+  --animate-pop: pb-pop .25s var(--ease-spring) both;
+}
+
+@keyframes pb-rise    { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes pb-breathe { 0%, 100% { opacity: 1; } 50% { opacity: .25; } }
+@keyframes pb-pop     { 0% { transform: scale(.6); opacity: 0; } 60% { transform: scale(1.15); } 100% { transform: scale(1); opacity: 1; } }
+
+@layer base {
+  body { @apply bg-background text-foreground font-sans antialiased; }
+  h1, h2, h3 { font-family: var(--font-display); font-weight: 500; letter-spacing: -0.02em; }
+  .tabular { font-variant-numeric: tabular-nums; }
+  :focus-visible { outline: 2px solid #55555a; outline-offset: 2px; }
+}
+
+@layer components {
+  .tile {
+    border-radius: 18px;
+    padding: 14px;
+    color: var(--on-pastel);
+    transition: transform 120ms var(--ease-spring);
+  }
+  button.tile:active { transform: scale(.96); }
+  @media (hover: hover) { button.tile:hover { transform: translateY(-1px); } }
+  .tile-connect   { background: var(--pastel-connect); }
+  .tile-people    { background: var(--pastel-people); }
+  .tile-healthy   { background: var(--pastel-healthy); }
+  .tile-attention { background: var(--pastel-attention); }
+
+  .row {
+    background: var(--card);
+    border-radius: 14px;
+    padding: 12px 14px;
+    transition: background 150ms ease, transform 120ms var(--ease-spring);
+  }
+  button.row:active { transform: scale(.98); }
+  @media (hover: hover) { button.row:hover { background: var(--accent); } }
+
+  .chip {
+    display: inline-block;
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: 11px;
+    padding: 2px 7px;
+    border-radius: 6px;
+    color: var(--on-pastel);
+  }
+
+  .press { transition: transform 120ms var(--ease-spring), background 150ms ease; }
+  .press:active { transform: scale(.96); }
+
+  .field {
+    background: var(--card);
+    border-radius: 14px;
+    padding: 11px 14px;
+    width: 100%;
+    transition: background 150ms ease;
+  }
+  @media (hover: hover) { .field:hover { background: var(--accent); } }
+  .field::placeholder { color: var(--muted-foreground); }
+
+  .dot { display: inline-block; width: 7px; height: 7px; border-radius: 999px; }
+  .brand-dot { color: var(--brand-dot); }
+  .is-loading .brand-dot { animation: var(--animate-breathe); }
+  .pop { animation: var(--animate-pop); }
+
+  .stagger > * { animation: var(--animate-rise); }
+  .stagger > *:nth-child(2) { animation-delay: 70ms; }
+  .stagger > *:nth-child(3) { animation-delay: 140ms; }
+  .stagger > *:nth-child(4) { animation-delay: 210ms; }
+  .stagger > *:nth-child(5) { animation-delay: 280ms; }
+  .stagger > *:nth-child(n+6) { animation-delay: 300ms; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+}
