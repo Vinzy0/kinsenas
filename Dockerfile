@@ -11,7 +11,8 @@ RUN uv sync --locked --no-dev --no-editable
 FROM python:3.12-slim-trixie
 RUN useradd --create-home --uid 1000 app
 COPY --from=build --chown=app:app /app/.venv /app/.venv
-ENV PATH="/app/.venv/bin:$PATH"
+COPY --chown=app:app rates /app/rates
+ENV PATH="/app/.venv/bin:$PATH" KINSENAS_RATES_DIR=/app/rates
 USER app
 EXPOSE 8000
 CMD ["uvicorn", "kinsenas.main:app", "--host", "0.0.0.0", "--port", "8000"]
