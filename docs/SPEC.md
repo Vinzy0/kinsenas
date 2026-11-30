@@ -95,6 +95,7 @@ As a worker, I enter my pay and see my deductions and net pay.
 - AC1: Only approved runs can be voided, and a reason is required.
 - AC2: A voided run's payslips stay in the database, marked void, and disappear from the employee's list.
 - AC3: After voiding, the owner can create a new run for the same period.
+- AC4: Cutoff 1 can't be voided while the same month's cutoff 2 exists (its contributions depend on cutoff 1).
 
 ### US7. Employee views payslips
 - AC1: An employee sees only their own payslips from approved, non-voided runs.
@@ -117,14 +118,15 @@ All money columns are `NUMERIC(12,2)`. Rate columns use the precision their sour
 | `invites` | id, employee_id, token_hash, expires_at, used_at | token_hash unique |
 | `payroll_runs` | id, business_id, period_start, period_end, cutoff (null, 1, 2), pay_date, status (`draft`, `review`, `approved`, `voided`), idempotency_key, created_by, approved_by, approved_at, voided_by, voided_at, void_reason | unique (business_id, idempotency_key); partial unique (business_id, period_start, period_end) where status != `voided` |
 | `run_inputs` | id, run_id, employee_id, days_worked | unique (run_id, employee_id); days_worked >= 0 |
-| `payslips` | id, run_id, employee_id, gross, sss, philhealth, pagibig, taxable, withholding_tax, net, rate_versions (JSON) | unique (run_id, employee_id) |
-| `audit_log` | id, business_id, actor_user_id, action, entity_type, entity_id, before (JSON), after (JSON), at | append-only |
+| `payslips` | id, run_id, employee_id, snapshot (full_name, pay_type, rate, days_worked), gross, sss, philhealth, pagibig, taxable, withholding_tax, net, rate_versions (JSON) | unique (run_id, employee_id) |
+| `audit_log` | id, business_id, actor_user_id, action, entity_type, entity_id, before (JSON), after (JSON), at | append-only, enforced by a trigger |
 
 ## 6. API (v1, JSON, prefix `/api/v1`)
 
 | Method and path | Role | Purpose |
 |---|---|---|
 | `GET /healthz` | public | liveness, checks DB |
+| `GET /me` | any | who am I: role, business, employee link |
 | `POST /checker/take-home` | public | US1 |
 | `POST /auth/signup` | public | US2 |
 | `POST /auth/login` | public | returns access token, sets refresh cookie |
@@ -169,6 +171,9 @@ All errors return `{"error": {"code": "...", "message": "..."}}`.
 | DOLE factor default | 313 (6-day week) | the most common arrangement |
 | Rounding | half-up to the centavo on each final amount | no agency states a rule |
 | Monthly-rate absences | not handled | out of scope |
+| Hired mid-period | paid the full period | no proration in v1 (out of scope like absences) |
+| Leaving mid-month (semi-monthly) | deactivate the employee only after cutoff 2 | cutoff 2 deducts the month's contributions; final-pay rules are out of scope |
+| Pay type change | not allowed after creation | past payslips and the DOLE factor depend on it |
 | MWE | manual flag per employee | regional wage orders are a v2 job |
 | Employer shares | not shown | kickoff scope |
 | Signup | open, rate limited | recruiters can try it |

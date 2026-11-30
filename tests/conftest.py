@@ -43,3 +43,26 @@ def api(migrated_db):
     auth.limit_auth.hits.clear()
     with TestClient(app) as client:
         yield client
+
+
+def signup_owner(api, email="owner@example.com", pay_frequency="monthly") -> dict:
+    """Sign up a business owner and return their Authorization header."""
+    r = api.post(
+        "/api/v1/auth/signup",
+        json={
+            "email": email,
+            "password": "correct horse battery",
+            "business_name": f"Business of {email}",
+            "pay_frequency": pay_frequency,
+        },
+    )
+    assert r.status_code == 201, r.text
+    return {"Authorization": f"Bearer {r.json()['access_token']}"}
+
+
+def add_employee(api, owner, **fields) -> dict:
+    body = {"full_name": "Juan dela Cruz", "pay_type": "monthly", "rate": "25000.00"}
+    body |= {"hired_on": "2026-01-05", **fields}
+    r = api.post("/api/v1/employees", json=body, headers=owner)
+    assert r.status_code == 201, r.text
+    return r.json()

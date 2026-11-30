@@ -9,10 +9,9 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from kinsenas import engine
 from kinsenas.money import centavos
-from kinsenas.rates import load_tables
+from kinsenas.rates import TABLES
 
 router = APIRouter(prefix="/api/v1/checker")
-TABLES = load_tables()  # at import, so a broken rate file stops the app from starting
 MANILA = timezone(timedelta(hours=8))  # the Philippines has no daylight saving time
 
 Peso = Annotated[Decimal, Field(gt=0, max_digits=12, decimal_places=2)]

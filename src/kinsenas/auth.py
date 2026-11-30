@@ -57,7 +57,7 @@ def password_matches(password_hash: str, password: str) -> bool:
         return False
 
 
-def _sha256(raw: str) -> str:
+def sha256(raw: str) -> str:
     return hashlib.sha256(raw.encode()).hexdigest()
 
 
@@ -77,10 +77,14 @@ class RateLimit:
 
     def __call__(self, request: Request) -> None:
         host = request.client.host if request.client else "unknown"
-        hits = self.hits[(request.url.path, host)]
+        key = (request.url.path, host)
+        hits = self.hits[key]
         t = time.monotonic_ns()
         while hits and hits[0] <= t - self.window_ns:
             hits.popleft()
+        if not hits:  # forget idle visitors so memory doesn't keep growing
+            del self.hits[key]
+            hits = self.hits[key]
         if len(hits) >= self.limit:
             raise ApiError(429, "rate_limited", "too many attempts, try again in a minute")
         hits.append(t)
@@ -100,7 +104,7 @@ def access_token(user: User) -> str:
 
 def _new_refresh_token(session: Session, user_id: uuid.UUID) -> tuple[str, RefreshToken]:
     raw = secrets.token_urlsafe(32)
-    row = RefreshToken(user_id=user_id, token_hash=_sha256(raw), expires_at=now() + REFRESH_TTL)
+    row = RefreshToken(user_id=user_id, token_hash=sha256(raw), expires_at=now() + REFRESH_TTL)
     session.add(row)
     session.flush()
     return raw, row
@@ -124,7 +128,7 @@ class TokenOut(BaseModel):
     expires_in: int = int(ACCESS_TTL.total_seconds())
 
 
-def _log_in(session: Session, response: Response, user: User) -> TokenOut:
+def log_in(session: Session, response: Response, user: User) -> TokenOut:
     raw, _ = _new_refresh_token(session, user.id)
     session.commit()
     _set_cookie(response, raw)
@@ -215,7 +219,7 @@ def signup(body: SignupIn, session: DbSession, response: Response) -> TokenOut:
     except IntegrityError:  # two signups with the same email at the same moment
         session.rollback()
         raise ApiError(409, "email_taken", "an account with this email already exists") from None
-    return _log_in(session, response, user)
+    return log_in(session, response, user)
 
 
 class LoginIn(BaseModel):
@@ -231,14 +235,14 @@ def login(body: LoginIn, session: DbSession, response: Response) -> TokenOut:
     ok = password_matches(user.password_hash if user else _DUMMY_HASH, body.password)
     if not (user and ok and user.is_active):
         raise ApiError(401, "invalid_credentials", "wrong email or password")
-    return _log_in(session, response, user)
+    return log_in(session, response, user)
 
 
 @router.post("/refresh")
 def refresh(request: Request, session: DbSession, response: Response) -> TokenOut:
     raw = request.cookies.get(COOKIE)
     row = raw and session.scalar(
-        select(RefreshToken).where(RefreshToken.token_hash == _sha256(raw)).with_for_update()
+        select(RefreshToken).where(RefreshToken.token_hash == sha256(raw)).with_for_update()
     )
     if not row:
         raise ApiError(401, "unauthorized", "not logged in")
@@ -267,7 +271,7 @@ def logout(request: Request, session: DbSession, response: Response) -> None:
     if raw:
         session.execute(
             update(RefreshToken)
-            .where(RefreshToken.token_hash == _sha256(raw), RefreshToken.revoked_at.is_(None))
+            .where(RefreshToken.token_hash == sha256(raw), RefreshToken.revoked_at.is_(None))
             .values(revoked_at=now())
         )
         session.commit()
