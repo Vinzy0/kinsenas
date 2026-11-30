@@ -68,14 +68,42 @@ Official worked examples (pages 28 to 29), all using Annex D:
 
 ## Pag-IBIG
 
-**Not transcribed. Blocked.** Every pagibigfund.gov.ph URL returns a "Checking your browser - reCAPTCHA" page to automated downloads, so the circular could not be read. See open question 1.
+| | |
+|---|---|
+| Document | Pag-IBIG Fund Circular No. 460, "Guidelines on the Pag-IBIG Fund's Implementation of Increase in the Maximum Fund Salary (MFS) Effective February 2024" (signed 15 Jan 2024) |
+| URL | https://www.pagibigfund.gov.ph/documents/Circular%20No.%20460%20-%20Guidelines%20on%20the%20Pag-IBIG%20Fund's%20Implementation%20of%20Increase%20in%20the%20MFS%20Effective%20February%202024.pdf |
+| SHA-256 | `53e48d5d8025b70d` |
+| How fetched | The site serves a reCAPTCHA page to scripts. Downloaded on 2026-12-01 through a real browser (no challenge was shown or solved). |
+| Effective | Section F: "contributions for the period effective February 2024 onwards" |
+| File | `pagibig/2024-02-01.yaml` |
+| Which date | **Contribution month** (section F: "for the period") |
+| Rounding | **Not stated.** Same assumption as PhilHealth and BIR: half-up to the centavo. |
+| Still current? | Yes, as far as can be checked. DBM Circular Letter No. 2024-2 (1 Feb 2024), https://www.dbm.gov.ph/wp-content/uploads/Issuances/2024/Circular-Letter/CIRCULAR-LETTER-NO-2024-2-DATED-FEBRUARY-01-2024.pdf (`8e105c3f072a8e49`), restates the same rates. No later circular changing them was found. |
 
-The document needed: Pag-IBIG Fund Circular No. 460, "Guidelines on the Pag-IBIG Fund's Implementation of Increase in the MFS Effective February 2024":
-https://www.pagibigfund.gov.ph/documents/Circular%20No.%20460%20-%20Guidelines%20on%20the%20Pag-IBIG%20Fund's%20Implementation%20of%20Increase%20in%20the%20MFS%20Effective%20February%202024.pdf
+Notes:
+- Section C: employee 1.0% for a fund salary of P1,500 and below, 2.0% above. Fund salary is capped at P10,000, so the most an employee pays is P200 a month.
+- "Fund Salary" is basic salary plus other allowances. v1 pays basic pay only, so fund salary = the month's gross.
+- The circular has no worked examples. `tests/golden/pagibig.yaml` uses `kind: rule_derived` (computed by hand from the rule) so nobody mistakes them for official answers.
 
-## Open questions for Vince
+## DOLE: Estimated Equivalent Monthly Rate (for PhilHealth)
 
-1. **Pag-IBIG:** please open the Circular 460 link above in your browser, save the PDF, and drop it in the chat. I'll transcribe it and record its hash here.
-2. **PhilHealth for daily-rate workers:** the circular says daily-paid employees' premium uses an "Equivalent Monthly Rate" from the DOLE handbook, not the days actually worked. The spec currently uses actual monthly pay. Options: (a) follow the circular: the owner sets each daily-rate worker's days per year (the DOLE factor), and PhilHealth uses daily rate x factor / 12, (b) keep actual monthly pay and document the difference. Recommendation: (a), after I source the DOLE handbook factor.
-3. **PhilHealth rounding:** 5% of a salary with centavos (e.g. 25,123.45 gives a premium of 1,256.1725, an employee share of 628.08625) needs rounding, and the circular doesn't say how. Recommendation: round the employee share half-up to the centavo, and document it as our assumption.
-4. **BIR rounding:** same issue (e.g. 15% of 0.01). Recommendation: round the final tax half-up to the centavo, and document it as our assumption.
+| | |
+|---|---|
+| Document | DOLE Bureau of Working Conditions, "Handbook on Workers' Statutory Monetary Benefits", 2024 Edition, section E (pages 9 to 11) |
+| URL | https://bwc.dole.gov.ph/wp-content/uploads/2024/10/Workers-Statutory-Monetary-Benefits-Handbook-2024-Edition.pdf |
+| SHA-256 | `30114de4a7862244` |
+| How fetched | The site blocks scripts (Cloudflare). Downloaded on 2026-12-01 through a real browser. |
+
+PhilHealth Circular 2020-0005 IV.F says a daily-paid employee's monthly basic salary is the "Equivalent Monthly Rate" from this handbook. Section E gives EEMR = daily rate x factor / 12, with these factors for daily-paid workers:
+- **395**: works every day, including rest days and holidays
+- **313**: 6-day week, not paid on rest days (305 if the 8 special days are not paid)
+- **261**: 5-day week, not paid on Saturdays and Sundays (253 if the 8 special days are not paid)
+
+The handbook calls these "suggestions ... without prejudice to existing company policies". Kinsenas lets the owner pick one per daily-rate employee and defaults to 313, the common 6-day week.
+
+## Decisions (answered by Vince on 2026-12-01)
+
+1. Pag-IBIG: fetched through a real browser, see above.
+2. PhilHealth for daily-rate workers: follow the circular. Basic salary = daily rate x DOLE factor / 12.
+3. PhilHealth, Pag-IBIG rounding: round the employee share half-up to the centavo. None of the agencies states a rule, so this is our documented assumption.
+4. BIR rounding: round the final withholding tax half-up to the centavo. Same reason.

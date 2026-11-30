@@ -161,6 +161,7 @@ Government rates change (SSS went up every year from 2021 to 2025). If the numbe
 rates/
   sss/2025-01-01.yaml
   philhealth/2024-01-01.yaml
+  pagibig/2024-02-01.yaml
   bir/2018-01-01.yaml   (old table, kept for BIR's worked examples)
   bir/2023-01-01.yaml   (current table)
   SOURCES.md            (where every number came from)
@@ -170,7 +171,7 @@ When SSS changes rates, you add `rates/sss/2027-01-01.yaml`. No code changes.
 
 ### How `src/kinsenas/rates.py` works
 1. **Read YAML as Decimal.** Normal YAML turns `0.05` into a float. `_DecimalLoader` overrides that one rule so it becomes `Decimal("0.05")`, exact.
-2. **Validate with Pydantic.** Each agency has a schema (`SssTable`, `PhilHealthTable`, `BirTable`). Pydantic rejects missing fields, extra fields, rates outside 0 to 1, and brackets that don't start at 0 or don't go up. `extra="forbid"` means a typo like `rat: 0.15` is an error, not silently ignored.
+2. **Validate with Pydantic.** Each agency has a schema (`SssTable`, `PhilHealthTable`, `PagibigTable`, `BirTable`). Pydantic rejects missing fields, extra fields, rates outside 0 to 1, and brackets that don't start at 0 or don't go up. `extra="forbid"` means a typo like `rat: 0.15` is an error, not silently ignored.
 3. **File name must match the date inside.** `2023-01-01.yaml` must say `effective: 2023-01-01`, so the two can't drift apart.
 4. **Pick by date.** `table_in_effect(tables, "bir", some_date)` returns the newest table whose `effective` is on or before that date. Before the first table, it raises `NoRateTable` with a clear message instead of guessing.
 
@@ -179,7 +180,7 @@ When SSS changes rates, you add `rates/sss/2027-01-01.yaml`. No code changes.
 ### Which date picks the table?
 The agencies don't agree:
 - **BIR** uses the **pay date**: "compensation paid starting January 1, 2023".
-- **SSS and PhilHealth** use the **contribution month**: "the applicable month".
+- **SSS, PhilHealth and Pag-IBIG** use the **contribution month**: "the applicable month", "for the period".
 
 So a salary for December 2022 paid on January 5, 2023 uses the 2023 tax table but December's SSS table. Each YAML file records this in `applies_by`.
 
